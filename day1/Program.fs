@@ -1,4 +1,4 @@
-﻿open System.IO
+﻿open libs
 
 type Instruction =
     | Left of int
@@ -15,9 +15,6 @@ let parseInstruction line : Instruction =
     | Prefix "L" steps -> Left(int steps)
     | Prefix "R" steps -> Right(int steps)
     | _ -> failwith "Invalid instruction format"
-
-let parseFile (filePath: string) : Instruction list =
-    File.ReadAllLines(filePath) |> Array.toList |> List.map parseInstruction
 
 let rotate start instruction =
     match instruction with
@@ -57,19 +54,21 @@ let numberOfZeroCrossings initial instructions =
 
 [<EntryPoint>]
 let main argv =
-    parseFile "sample.txt"
+    Files.parseFile "sample.txt" parseInstruction
     |> stops 50
     |> numberOfZeroStops
     |> printfn "Sample: Number of stops at 0: %d"
 
-    parseFile "input.txt"
+    Files.parseFile "input.txt" parseInstruction
     |> stops 50
     |> numberOfZeroStops
     |> printfn "Input: Number of stops at 0: %d"
 
     printfn "Part 2:"
 
-    let sampleZeroCrossings = parseFile "sample.txt" |> numberOfZeroCrossings 50
+    let sampleZeroCrossings =
+        Files.parseFile "sample.txt" parseInstruction |> numberOfZeroCrossings 50
+
     printfn "Sample crossings detail: %A" sampleZeroCrossings
 
     sampleZeroCrossings
@@ -77,7 +76,9 @@ let main argv =
     |> List.last
     |> printfn "Sample: Number of zero crossings: %d"
 
-    let realZeroCrossings = parseFile "input.txt" |> numberOfZeroCrossings 50
+    let realZeroCrossings =
+        Files.parseFile "input.txt" parseInstruction |> numberOfZeroCrossings 50
+
     printfn "Input crossings detail: %A" realZeroCrossings
 
     realZeroCrossings
